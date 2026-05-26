@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+  {{ block.super }}
+  {{ form.media.css }}
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  {{ form.media.js }}
+{% endblock %}
+
+{% block content %}
+  {% block content_navigation %}{% endblock %}
+  <div class="card my-3">
+    <div class="card-header">
+      <h3 class="mb-0">Для запуска бизнес-процесса по событиям выберите тип события и бизнес-процесс</h3>
+    </div>
+    <div class="card-body">
+      <form method="post" autocomplete="off">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <p>
+          <button class="btn btn-primary" type="submit">Сохранить</button>
+          {% block cancel_button %}
+            <a class="btn btn-secondary" href="{% url view.list_url_name %}">Отмена</a>
+          {% endblock %}
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

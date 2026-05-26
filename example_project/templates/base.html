@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+{% load static cookieless_tags %}
+<html lang="{{ LANGUAGE_CODE }}" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>{% block title %}{% endblock %}</title>
+
+  {% block external_css %}
+  {% endblock %}
+
+  {% block setup_css %}
+  {% endblock %}
+
+  {% block extra_css %}
+  {% endblock %}
+
+  {% block inline_css %}
+    <style>
+      .content {
+        min-height: auto;
+      }
+
+      .select2 .form-select {
+        padding: 0;
+        background-image: none;
+      }
+    </style>
+  {% endblock %}
+
+  {% block bx24_js %}
+    {% comment %}
+      При возникновении проблем с бесконечно увеличивающейся страницей
+      проверьте выпадающие из основных блоков margin-ы, а также убедитесь, что
+      блок с классом content один на странице и обрамляет всё её содержимое,
+      имеющее собственную высоту и отступы, либо уберите у него min-height: 100vh
+    {% endcomment %}
+    <script src="https://api.bitrix24.com/api/v1/"></script>
+    <script>
+      function fitFrameWindow(scrollWindow = false) {
+        if (typeof BX24 !== 'undefined' && BX24 !== null) {
+          BX24.init(() => {
+            BX24.fitWindow(() => {
+              if (scrollWindow) {
+                BX24.scrollParentWindow(0, () => {
+                  window.scrollTo(0, 0);
+                });
+              }
+            });
+          });
+        }
+      }
+
+      function bitrixLinkClickHandler(evt) {
+        evt.preventDefault();
+        if (typeof BX24 !== 'undefined' && BX24 !== null) {
+          let url = new URL(this.href);
+          BX24.openPath(url.pathname);
+        }
+      }
+
+      window.addEventListener('load', () => {
+        fitFrameWindow(true);
+      });
+      window.addEventListener('resize', () => {
+        fitFrameWindow();
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.bitrix-link').forEach(elem => {
+          elem.addEventListener('click', bitrixLinkClickHandler)
+        })
+      })
+
+      // для совместимости
+      function openPath(url) {
+        if (typeof BX24 !== 'undefined' && BX24 !== null) {
+          BX24.openPath(
+            url,
+            function (result) {
+              if (result.result === 'error') {
+                SwallError.fire();
+              }
+            }
+          );
+        } else {
+          SwallError.fire();
+        }
+      }
+    </script>
+  {% endblock %}
+
+</head>
+<body>
+
+{% if messages %}
+  <div>
+    {% for message in messages %}
+      <div class="{% if message.tags %}{{ message.tags }}{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="container-fluid" data-layout="container">
+  <div class="content">
+    {% block content_wrapper %}
+      {% block content %}
+      {% endblock %}
+    {% endblock %}
+  </div>
+</div>
+
+{% block external_js %}
+{% endblock %}
+
+{% block setup_js %}
+  {% cookieless %}
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}
+
+{% block inline_js %}
+{% endblock %}
+
+</body>
+</html>
